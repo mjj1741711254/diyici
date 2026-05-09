@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高级角色展示卡片</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    /* 深色科幻背景 */
+    background: radial-gradient(circle at 50% 50%, #1a1c29 0%, #0a0b10 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .card-container {
+    position: relative;
+    width: 320px;
+    height: 480px;
+    cursor: pointer;
+    perspective: 1000px;
+  }
+
+  /* 悬浮时的背景动态光晕 */
+  .card-container::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px; right: -2px; bottom: -2px;
+    background: linear-gradient(45deg, #7c3aed, #3b82f6, #00ffcc);
+    z-index: -1;
+    border-radius: 22px;
+    filter: blur(20px);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .card-container:hover::before {
+    opacity: 0.8;
+  }
+
+  /* 卡片主体：毛玻璃质感 */
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    overflow: hidden;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 0.5s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-container:hover .card {
+    transform: translateY(-10px) scale(1.02);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  /* 占位图/角色展示区 */
+  .card-image {
+    width: 100%;
+    height: 60%;
+    background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.8)), 
+                url('https://images.unsplash.com/photo-1618331835717-801e976710b2?q=80&w=1000&auto=format&fit=crop') center/cover;
+    transition: height 0.5s ease;
+  }
+
+  .card-container:hover .card-image {
+    height: 50%;
+  }
+
+  /* 文本内容区 */
+  .card-content {
+    padding: 20px;
+    color: #fff;
+    transform: translateY(20px);
+    transition: transform 0.5s ease;
+  }
+
+  .card-container:hover .card-content {
+    transform: translateY(0);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 10px;
+    background: rgba(0, 255, 204, 0.15);
+    color: #00ffcc;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(0, 255, 204, 0.3);
+  }
+
+  .title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .description {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.5;
+    opacity: 0;
+    transition: opacity 0.4s ease 0.1s;
+  }
+
+  .card-container:hover .description {
+    opacity: 1;
+  }
+
+  /* 底部装饰线 */
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: #00ffcc;
+    transition: width 0.5s ease;
+  }
+
+  .card-container:hover .card::after {
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+  <div class="card-container">
+    <div class="card">
+      <div class="card-image"></div>
+      <div class="card-content">
+        <span class="tag">SSR / RENDER</span>
+        <h2 class="title">雷电影 · 鸣神</h2>
+        <p class="description">采用 NPR 渲染管线，结合法线贴图与自发光材质，在 Blender 中还原官方级别的赛璐璐光影质感。</p>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

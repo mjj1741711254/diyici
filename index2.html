@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风之庇护所 - 个人主页</title>
+<style>
+  /* === 1. 全局与背景样式 === */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 100vw; height: 100vh; overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%);
+    color: #004d40;
+    display: flex; flex-direction: column;
+  }
+  
+  /* 毛玻璃通用类 */
+  .glass {
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 168, 168, 0.1);
+  }
+
+  /* === 2. 顶部导航与资源栏 === */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 15px 30px; margin: 20px; z-index: 10;
+  }
+  .nav-links { font-weight: bold; font-size: 1.1rem; letter-spacing: 1px; color: #00796b;}
+  
+  .resource-bar { display: flex; gap: 20px; }
+  .resource-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-radius: 20px; background: rgba(255,255,255,0.6);
+    font-weight: bold; cursor: pointer; transition: transform 0.2s;
+  }
+  .resource-item:hover { transform: scale(1.05); background: #fff; }
+  .btn-add { background: #33e0cc; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer;}
+
+  /* === 3. 主体布局 === */
+  .main-container {
+    display: flex; flex: 1; padding: 0 20px 20px; gap: 30px; z-index: 10;
+  }
+
+  /* 左侧：角色列表 */
+  .sidebar { width: 280px; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+  .char-list-item {
+    padding: 15px; border-radius: 12px; cursor: pointer;
+    transition: all 0.3s; background: rgba(255,255,255,0.3);
+  }
+  .char-list-item:hover, .char-list-item.active {
+    background: rgba(255,255,255,0.8); transform: translateX(10px);
+    box-shadow: -5px 0 0 #33e0cc;
+  }
+  .char-name { font-weight: bold; font-size: 1.1rem; }
+  .char-role { font-size: 0.8rem; color: #00796b; }
+
+  /* 中央：角色展示卡片 */
+  .display-area {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    perspective: 1000px;
+  }
+  .character-card {
+    width: 350px; height: 500px; position: relative; overflow: hidden;
+    transition: transform 0.1s ease-out, background-image 0.5s ease;
+    background-size: cover; background-position: center;
+  }
+  .info-panel {
+    position: absolute; bottom: 0; width: 100%; padding: 30px 20px 20px;
+    background: linear-gradient(to top, rgba(255,255,255,0.95), transparent);
+  }
+
+  /* 下方：技能模拟区 */
+  .skill-area {
+    margin-top: 30px; display: flex; gap: 20px;
+  }
+  .skill-btn {
+    width: 60px; height: 60px; border-radius: 50%; border: none;
+    background: rgba(255,255,255,0.5); cursor: pointer; font-size: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.2s;
+  }
+  .skill-btn:hover { background: white; transform: scale(1.1); box-shadow: 0 0 20px #33e0cc; }
+  .skill-btn:active { transform: scale(0.95); }
+
+  /* 悬浮伤害数字特效 */
+  .damage-text {
+    position: absolute; color: #33e0cc; font-weight: 900; font-size: 2rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3); pointer-events: none;
+    animation: floatUp 1s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-50px) scale(1.5); opacity: 0; }
+  }
+
+  /* 风粒子特效 */
+  .particle {
+    position: absolute; background: white; border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 10px rgba(255,255,255,0.8); animation: drift linear forwards;
+  }
+  @keyframes drift { to { transform: translateY(-100vh) translateX(50px) rotate(360deg); opacity: 0; } }
+</style>
+</head>
+<body>
+
+  <header class="glass">
+    <div class="nav-links">✧ 角色探索 Hub</div>
+    <div class="resource-bar">
+      <div class="resource-item" onclick="addResource('primo')">
+        ✦ 原石: <span id="primo-count">1600</span> <button class="btn-add">+</button>
+      </div>
+      <div class="resource-item" onclick="addResource('mora')">
+        🪙 摩拉: <span id="mora-count">50000</span> <button class="btn-add">+</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <aside class="sidebar glass" id="character-list">
+      </aside>
+
+    <main class="display-area">
+      <div class="character-card glass" id="main-card">
+        <div class="info-panel">
+          <div style="background:#33e0cc; color:white; display:inline-block; padding:3px 10px; border-radius:10px; font-size:0.8rem; margin-bottom:5px;">风 / Anemo</div>
+          <h1 id="card-name">角色名</h1>
+          <p id="card-desc">角色描述...</p>
+        </div>
+      </div>
+
+      <div class="skill-area">
+        <button class="skill-btn" onclick="castSkill(this)">E</button>
+        <button class="skill-btn" onclick="castSkill(this)">Q</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // === 1. 数据容器（初始为空，等后端喂饭） ===
+let characters = [];
+let resources = { primo: 0, mora: 0 };
+
+const listContainer = document.getElementById('character-list');
+
+// === 2. 核心联调：向后端请求初始数据 ===
+async function fetchInitialData() {
+  try {
+    // 📞 拨打 API 1：向后端要角色列表
+    const charResponse = await fetch('http://localhost:3000/api/characters');
+    characters = await charResponse.json(); // 把后端传来的 JSON 解析成数组
+    initList(); // 数据拿到了，开始在页面上生成左侧的按钮
+
+    // 📞 拨打 API 2：向后端要当前的资源余额
+    const resResponse = await fetch('http://localhost:3000/api/resources');
+    resources = await resResponse.json();
+    updateResourceUI(); // 把数字更新到网页右上角
+    
+  } catch (error) {
+    console.error("无法连接到服务器，请检查 Node.js 后端是否已运行！", error);
+    listContainer.innerHTML = '<p style="padding:20px; color:red;">无法连接服务器！</p>';
+  }
+}
+
+// 辅助函数：更新右上角的数字显示
+function updateResourceUI() {
+  document.getElementById('primo-count').innerText = resources.primo;
+  document.getElementById('mora-count').innerText = resources.mora;
+}
+
+// === 3. 改造后的“增加资源”逻辑 ===
+// 以前是自己在本地加数字，现在要让后端去加，然后把最新结果拿回来
+async function addResource(type) {
+  try {
+    // 1. 发送网络请求
+    const response = await fetch('http://localhost:3000/api/resources/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: type })
+    });
+    
+    const result = await response.json();
+    
+    // 2. 如果后端成功处理
+    if (result.success) {
+      resources = result.newResources;
+      updateResourceUI();
+      
+      // 3. 修复后的安全特效代码
+      try {
+        if (window.event && window.event.target) {
+          const btn = window.event.target;
+          btn.style.transform = 'scale(1.2)';
+          setTimeout(() => {
+            btn.style.transform = 'scale(1)';
+          }, 200);
+        }
+      } catch (animationError) {
+        // 如果特效代码再出错，就在后台静默处理，不打扰用户加钱
+        console.warn("按钮特效播放失败，但不影响加钱", animationError);
+      }
+    }
+  } catch (error) {
+    // 这里才是真正的网络断开报错
+    console.error(error);
+    alert("网络连接断开，请检查 Node.js 后端是否在运行！");
+  }
+}
+// === 以下是原本控制 UI 互动的代码，保持不变 ===
+
+function initList() {
+  listContainer.innerHTML = ''; // 清空加载提示
+  characters.forEach((char, index) => {
+    const item = document.createElement('div');
+    item.className = `char-list-item ${index === 0 ? 'active' : ''}`;
+    item.innerHTML = `<div class="char-name">${char.name}</div><div class="char-role">${char.role}</div>`;
+    item.onclick = () => selectCharacter(index, item);
+    listContainer.appendChild(item);
+  });
+  if(characters.length > 0) updateCard(characters[0]);
+}
+
+function selectCharacter(index, element) {
+  document.querySelectorAll('.char-list-item').forEach(el => el.classList.remove('active'));
+  element.classList.add('active');
+  updateCard(characters[index]);
+}
+
+function updateCard(char) {
+  document.getElementById('card-name').innerText = char.name;
+  document.getElementById('card-desc').innerText = char.desc;
+  document.getElementById('main-card').style.backgroundImage = `url('${char.image}')`;
+}
+
+function castSkill(btnElement) {
+  const damage = Math.floor(Math.random() * 5000) + 1000;
+  const damageEl = document.createElement('div');
+  damageEl.className = 'damage-text';
+  damageEl.innerText = `-${damage}`;
+  const rect = btnElement.getBoundingClientRect();
+  damageEl.style.left = `${rect.left + 10}px`;
+  damageEl.style.top = `${rect.top - 20}px`;
+  document.body.appendChild(damageEl);
+  setTimeout(() => damageEl.remove(), 1000);
+}
+
+const card = document.getElementById('main-card');
+document.addEventListener('mousemove', (e) => {
+  const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+  const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+  card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+});
+
+setInterval(() => {
+  const particle = document.createElement('div');
+  particle.className = 'particle';
+  const size = Math.random() * 4 + 2;
+  particle.style.width = `${size}px`;
+  particle.style.height = `${size}px`;
+  particle.style.left = `${Math.random() * 100}vw`;
+  particle.style.top = `105vh`;
+  particle.style.opacity = Math.random() * 0.5 + 0.2;
+  particle.style.animationDuration = `${Math.random() * 5 + 5}s`;
+  document.body.appendChild(particle);
+  setTimeout(() => particle.remove(), 10000);
+}, 300);
+
+// 🚀 网页加载完成，立刻开始向后端拉取数据！
+fetchInitialData();
+  </script>
+</body>
+</html>
